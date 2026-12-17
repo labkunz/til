@@ -62,3 +62,40 @@ const handleTimeupdate = event => {
 - `timeupdate`: 每當 `currentTime` 更新時就觸發  
 這樣一來可以以更穩定的基礎去做到原本的需求。  
 
+#### 2. Safari 省電模式  
+
+很多情況都是 iOS 的 Safari 瀏覽器下會出現的狀況，而這個情境是:  
+當 iOS 開啟省電模式，Safari 開啟原本會自動播放影片的頁面，此時會直接**停止自動播放**，變成需要使用者點擊才能去播放的狀態。  
+
+當然，我們沒有類似可以偵測使用者是否開啟省電模式的 API 來去判斷。  
+就需要用不同的方式去做到相關處理。  
+
+其中我們會使用到的是 `oncanplaythrough` 這個事件:  
+- `oncanplaythrough`: 讓瀏覽器評估已載入資料與網路速度後，認為可以直接播放到結束，不用停止影片來緩衝繼續去下載內容時觸發。  
+[MDN 文件說明](https://developer.mozilla.org/zh-CN/docs/Web/API/HTMLMediaElement/canplaythrough_event)  
+
+那具體來說要怎麼操作?  
+首先要先去滿足**一般自動播放**的條件，需要先做到三件事情:  
+- `muted`  
+- `playsinline`  
+- `autoplay` or `preload="auto"`  
+只要滿足這三個條件，**正常模式**下的 iOS Safari 是允許自動播放的。  
+
+再來我們就需要使用到 `oncanplaythrough` 這個事件，前面有提到，當此事件觸發時基本上應該是準備好可以播放的狀態。  
+所以就可以在事件內去放上嘗試播放的動作:  
+
+```javascript
+const handleCanPlayThrough = async event => {
+    try {
+        const video = event.target 
+
+        await video.play()
+    } catch (error) {
+        // switch other present methods by error message
+    }
+}
+```
+
+當 `oncanplaythrough` 判定都可以播放，基本條件也符合可以自動播放的狀況下。  
+還會抓到 video 的播放錯誤時，有很大的情況就是使用者的 iOS 裝置在省電模式。  
+
