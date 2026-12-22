@@ -51,6 +51,8 @@ const handleClick = () => count.value++
 </style>
 ```
 
+[官方文件](https://vuejs.tw/guide/scaling-up/sfc)
+
 #### `defineComponent()`  
 
 ```javascript
